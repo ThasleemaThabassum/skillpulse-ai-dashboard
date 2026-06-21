@@ -1,0 +1,376 @@
+
+<h2 class="sr-only">SkillPulse AI — AI Workforce Command Center interactive dashboard with 5 pages: Market Overview, Skill Intelligence, Salary Analytics, Career GPS, and Future-Proof Skills.</h2>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.nav button { font-size: 12px; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.nav button.active { background: #3266ad; color: #fff; border-color: #3266ad; }
+.page { display: none; }
+.page.active { display: block; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.metric .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.metric .value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric .sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+.section-title { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; }
+.chart-wrap { position: relative; width: 100%; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.5rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.skill-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.skill-bar-row .name { width: 100px; color: var(--color-text-primary); flex-shrink: 0; }
+.skill-bar-track { flex: 1; background: var(--color-background-secondary); border-radius: 4px; height: 8px; overflow: hidden; }
+.skill-bar-fill { height: 100%; border-radius: 4px; }
+.skill-bar-row .score { width: 36px; text-align: right; color: var(--color-text-secondary); font-size: 12px; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.badge-blue { background: #E6F1FB; color: #0C447C; }
+.badge-green { background: #EAF3DE; color: #3B6D11; }
+.badge-amber { background: #FAEEDA; color: #854F0B; }
+.badge-red { background: #FCEBEB; color: #A32D2D; }
+.role-btn { font-size: 12px; padding: 5px 12px; border-radius: 16px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; margin: 3px; }
+.role-btn.sel { background: #534AB7; color: #fff; border-color: #534AB7; }
+.skill-check { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.skill-toggle { font-size: 12px; padding: 4px 10px; border-radius: 14px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: pointer; }
+.skill-toggle.on { background: #E6F1FB; color: #185FA5; border-color: #B5D4F4; }
+.readiness-ring { display: flex; flex-direction: column; align-items: center; margin: 1rem 0; }
+.ring-svg { width: 120px; height: 120px; }
+.skill-gap-list { margin-top: 10px; }
+.skill-gap-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.skill-gap-item:last-child { border-bottom: none; }
+.tick { color: #1D9E75; font-size: 14px; }
+.cross { color: #D85A30; font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 12px; color: var(--color-text-secondary); }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.legend .dot { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+
+<div style="padding: 0.5rem 0 0;">
+  <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:1rem;">
+    <span style="font-size:18px; font-weight:500; color:var(--color-text-primary);">SkillPulse AI</span>
+    <span style="font-size:13px; color:var(--color-text-secondary);">AI Workforce Command Center</span>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="showPage('overview',this)"><i class="ti ti-rocket" aria-hidden="true"></i> Market overview</button>
+    <button onclick="showPage('skills',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Skill intelligence</button>
+    <button onclick="showPage('salary',this)"><i class="ti ti-coin" aria-hidden="true"></i> Salary analytics</button>
+    <button onclick="showPage('gps',this)"><i class="ti ti-map-pin" aria-hidden="true"></i> Career GPS</button>
+    <button onclick="showPage('future',this)"><i class="ti ti-telescope" aria-hidden="true"></i> Future-proof skills</button>
+  </div>
+
+  <!-- PAGE 1: Overview -->
+  <div id="page-overview" class="page active">
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="label"><i class="ti ti-briefcase" aria-hidden="true"></i> Total job postings</div>
+        <div class="value">48,320</div>
+        <div class="sub">↑ 12% this quarter</div>
+      </div>
+      <div class="metric">
+        <div class="label"><i class="ti ti-coin" aria-hidden="true"></i> Avg salary</div>
+        <div class="value">₹14.6L</div>
+        <div class="sub">Data/AI roles</div>
+      </div>
+      <div class="metric">
+        <div class="label"><i class="ti ti-world" aria-hidden="true"></i> Remote %</div>
+        <div class="value">38%</div>
+        <div class="sub">↑ 18% YoY</div>
+      </div>
+      <div class="metric">
+        <div class="label"><i class="ti ti-trending-up" aria-hidden="true"></i> AI job pulse</div>
+        <div class="value">87/100</div>
+        <div class="sub">Strong growth</div>
+      </div>
+      <div class="metric">
+        <div class="label"><i class="ti ti-star" aria-hidden="true"></i> Top skill</div>
+        <div class="value" style="font-size:16px;">Python</div>
+        <div class="sub">74% of AI jobs</div>
+      </div>
+    </div>
+
+    <div class="section-title">Job demand trend by role (2022–2026)</div>
+    <div class="legend">
+      <span><span class="dot" style="background:#3266ad"></span>Data Analyst</span>
+      <span><span class="dot" style="background:#1D9E75"></span>Data Scientist</span>
+      <span><span class="dot" style="background:#534AB7"></span>AI Engineer</span>
+      <span><span class="dot" style="background:#D85A30"></span>ML Engineer</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;"><canvas id="trendChart" role="img" aria-label="Line chart showing job demand growth for Data Analyst, Data Scientist, AI Engineer, and ML Engineer roles from 2022 to 2026. AI Engineer shows steepest growth.">Job demand has grown steadily from 2022 to 2026 across all roles, with AI Engineer showing the steepest increase.</canvas></div>
+    <br>
+    <div class="section-title">Top hiring cities — India</div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="cityChart" role="img" aria-label="Horizontal bar chart showing job counts by city. Bangalore leads followed by Hyderabad, Pune, Chennai, Mumbai, Delhi.">Bangalore has the most postings, followed by Hyderabad, Pune, Chennai, Mumbai, and Delhi.</canvas></div>
+  </div>
+
+  <!-- PAGE 2: Skill Intelligence -->
+  <div id="page-skills" class="page">
+    <div class="section-title">Future-proof skill score (demand × salary × growth)</div>
+    <div id="skillBars" style="margin-bottom:1.5rem;"></div>
+    <div class="two-col">
+      <div>
+        <div class="section-title">Skills by category</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="skillCatChart" role="img" aria-label="Donut chart showing skill categories: AI/ML, Cloud, Data Tools, Programming, Visualization.">Skill categories breakdown showing AI/ML is largest, followed by Cloud, Data Tools, Programming, and Visualization.</canvas></div>
+      </div>
+      <div>
+        <div class="section-title">Top skills — job mentions</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="skillMentionChart" role="img" aria-label="Bar chart of skill mention frequency. Python is highest at 74%, followed by SQL, Machine Learning, AWS, Power BI.">Python appears in 74% of jobs, SQL 68%, Machine Learning 55%, AWS 42%, Power BI 38%.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Salary Analytics -->
+  <div id="page-salary" class="page">
+    <div class="metric-grid" style="grid-template-columns: repeat(3,1fr);">
+      <div class="metric"><div class="label">Highest paying role</div><div class="value" style="font-size:15px;">AI Engineer</div><div class="sub">₹28L avg</div></div>
+      <div class="metric"><div class="label">Highest paying skill</div><div class="value" style="font-size:15px;">LLMs</div><div class="sub">₹32L avg</div></div>
+      <div class="metric"><div class="label">Remote salary premium</div><div class="value">+22%</div><div class="sub">vs onsite</div></div>
+    </div>
+    <div class="section-title">Salary by role (LPA)</div>
+    <div class="legend">
+      <span><span class="dot" style="background:#3266ad"></span>Fresher</span>
+      <span><span class="dot" style="background:#1D9E75; border-radius:2px; border: 2px dashed #1D9E75; background:transparent;"></span>Senior</span>
+    </div>
+    <div class="chart-wrap" style="height:240px;"><canvas id="salaryChart" role="img" aria-label="Grouped bar chart showing fresher and senior salary ranges for 6 roles: Data Analyst, Data Scientist, ML Engineer, AI Engineer, BI Analyst, Data Engineer.">Salary comparison across roles showing AI Engineer and ML Engineer have highest packages for both freshers and seniors.</canvas></div>
+    <br>
+    <div class="section-title">Salary by top skill (avg LPA)</div>
+    <div class="chart-wrap" style="height:200px;"><canvas id="skillSalaryChart" role="img" aria-label="Horizontal bar chart. LLMs, Generative AI, and AWS have highest average salaries.">LLMs lead with ₹32L avg, followed by Generative AI ₹29L, AWS ₹26L, Deep Learning ₹24L, Python ₹18L.</canvas></div>
+  </div>
+
+  <!-- PAGE 4: Career GPS -->
+  <div id="page-gps" class="page">
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="font-size:13px; color:var(--color-text-secondary); margin-bottom:8px;">Select your target role</div>
+      <div id="roleButtons">
+        <button class="role-btn sel" onclick="selectRole('Data Analyst',this)">Data Analyst</button>
+        <button class="role-btn" onclick="selectRole('Data Scientist',this)">Data Scientist</button>
+        <button class="role-btn" onclick="selectRole('ML Engineer',this)">ML Engineer</button>
+        <button class="role-btn" onclick="selectRole('AI Engineer',this)">AI Engineer</button>
+        <button class="role-btn" onclick="selectRole('Data Engineer',this)">Data Engineer</button>
+      </div>
+      <div style="font-size:13px; color:var(--color-text-secondary); margin-top:12px; margin-bottom:6px;">Your current skills</div>
+      <div class="skill-check" id="skillToggles"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="readiness-ring">
+          <svg class="ring-svg" viewBox="0 0 120 120" role="img" aria-label="Career readiness gauge">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--color-border-tertiary)" stroke-width="10"/>
+            <circle id="ringFill" cx="60" cy="60" r="50" fill="none" stroke="#534AB7" stroke-width="10" stroke-dasharray="314" stroke-dashoffset="200" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+            <text x="60" y="56" text-anchor="middle" font-size="22" font-weight="500" fill="var(--color-text-primary)" id="ringPct">37%</text>
+            <text x="60" y="72" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)" id="ringLabel">Developing</text>
+          </svg>
+        </div>
+        <div style="text-align:center; font-size:13px; color:var(--color-text-secondary);">Career readiness score</div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; font-weight:500; margin-bottom:8px;">Skill gap analysis</div>
+        <div class="skill-gap-list" id="skillGapList"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0;">
+      <div style="font-size:13px; font-weight:500; margin-bottom:8px;">Recommended learning path</div>
+      <div id="learningPath" style="font-size:13px; color:var(--color-text-secondary);"></div>
+      <button onclick="sendPrompt('Give me a detailed 3-month learning roadmap to become a ' + currentRole)" style="margin-top:12px; font-size:12px; padding:6px 14px; border-radius:16px; border:0.5px solid var(--color-border-secondary); background:var(--color-background-primary); color:var(--color-text-secondary); cursor:pointer;">Get detailed roadmap ↗</button>
+    </div>
+  </div>
+
+  <!-- PAGE 5: Future-Proof Skills -->
+  <div id="page-future" class="page">
+    <div class="section-title">Skill demand forecast 2024–2027</div>
+    <div class="legend">
+      <span><span class="dot" style="background:#534AB7"></span>GenAI / LLMs</span>
+      <span><span class="dot" style="background:#3266ad"></span>Cloud (AWS/Azure)</span>
+      <span><span class="dot" style="background:#1D9E75"></span>Python</span>
+      <span><span class="dot" style="background:#D85A30; border-radius:2px; border:2px dashed #D85A30; background:transparent;"></span>Tableau</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;"><canvas id="forecastChart" role="img" aria-label="Line chart forecasting skill demand growth from 2024 to 2027. GenAI/LLMs show highest projected growth.">Skill demand forecast showing GenAI/LLMs growing fastest through 2027, while Tableau growth slows.</canvas></div>
+    <br>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:13px; font-weight:500; margin-bottom:10px;">Skills to prioritize in 2026–27</div>
+        <div id="futurePriority"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px; font-weight:500; margin-bottom:10px;">AI domains growing fastest</div>
+        <div class="chart-wrap" style="height:160px;"><canvas id="aiDomainChart" role="img" aria-label="Bar chart of AI domain growth rates. Agentic AI and RAG lead.">AI domain growth: Agentic AI leads, followed by RAG, LLM fine-tuning, Generative AI, Prompt Engineering.</canvas></div>
+      </div>
+    </div>
+    <button onclick="sendPrompt('Which skills should I learn in 2026 as a Data Science student to be job-ready?')" style="font-size:12px; padding:7px 16px; border-radius:16px; border:0.5px solid var(--color-border-secondary); background:var(--color-background-primary); color:var(--color-text-secondary); cursor:pointer;">Ask about my skill plan ↗</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const roleSkills = {
+  'Data Analyst': ['Python','SQL','Excel','Power BI','Tableau','Statistics'],
+  'Data Scientist': ['Python','SQL','Machine Learning','Statistics','Deep Learning','TensorFlow'],
+  'ML Engineer': ['Python','Machine Learning','Deep Learning','TensorFlow','PyTorch','Docker'],
+  'AI Engineer': ['Python','Machine Learning','Deep Learning','PyTorch','LLMs','AWS','RAG'],
+  'Data Engineer': ['Python','SQL','Spark','Airflow','AWS','Docker','Kafka']
+};
+const allSkillsPool = ['Python','SQL','Excel','Power BI','Machine Learning','Deep Learning','TensorFlow','PyTorch','LLMs','AWS','Azure','Docker','Tableau','Statistics','Spark','Airflow','Kafka','RAG'];
+let userSkills = new Set(['Python','SQL']);
+let currentRole = 'Data Analyst';
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function selectRole(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  updateGPS();
+}
+
+function toggleSkill(skill, el) {
+  if (userSkills.has(skill)) { userSkills.delete(skill); el.classList.remove('on'); }
+  else { userSkills.add(skill); el.classList.add('on'); }
+  updateGPS();
+}
+
+function updateGPS() {
+  const required = roleSkills[currentRole] || [];
+  const matched = required.filter(s => userSkills.has(s));
+  const missing = required.filter(s => !userSkills.has(s));
+  const pct = Math.round((matched.length / required.length) * 100);
+  const offset = Math.round(314 - (pct / 100) * 314);
+  document.getElementById('ringFill').setAttribute('stroke-dashoffset', offset);
+  document.getElementById('ringPct').textContent = pct + '%';
+  const labels = [[0,25,'Beginner'],[26,50,'Developing'],[51,75,'Job ready'],[76,90,'Strong candidate'],[91,100,'Interview ready']];
+  const lbl = labels.find(l => pct >= l[0] && pct <= l[1]);
+  document.getElementById('ringLabel').textContent = lbl ? lbl[2] : '';
+  const gl = document.getElementById('skillGapList');
+  gl.innerHTML = required.map(s => `<div class="skill-gap-item"><span class="${userSkills.has(s)?'tick':'cross'}">${userSkills.has(s)?'✓':'✗'}</span><span>${s}</span>${!userSkills.has(s)?'<span class="badge badge-amber" style="margin-left:auto">Learn</span>':''}</div>`).join('');
+  const lp = document.getElementById('learningPath');
+  if (missing.length === 0) { lp.innerHTML = '<span style="color:var(--color-text-success, #1D9E75)">You have all required skills for ' + currentRole + '!</span>'; }
+  else { lp.innerHTML = missing.map((s,i) => `<div style="padding:4px 0; border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary); min-width:20px; display:inline-block;">${i+1}.</span> ${s}</div>`).join(''); }
+}
+
+function buildSkillToggles() {
+  const c = document.getElementById('skillToggles');
+  c.innerHTML = allSkillsPool.map(s => `<button class="skill-toggle ${userSkills.has(s)?'on':''}" onclick="toggleSkill('${s}',this)">${s}</button>`).join('');
+}
+
+function buildSkillBars() {
+  const skills = [
+    {n:'Python',s:98,c:'#534AB7'},{n:'LLMs',s:95,c:'#3266ad'},{n:'AWS',s:91,c:'#1D9E75'},
+    {n:'SQL',s:89,c:'#534AB7'},{n:'Power BI',s:85,c:'#3266ad'},{n:'Deep Learning',s:83,c:'#1D9E75'},
+    {n:'Generative AI',s:80,c:'#D85A30'},{n:'Docker',s:76,c:'#534AB7'},{n:'Tableau',s:70,c:'#3266ad'},
+    {n:'Azure',s:68,c:'#1D9E75'}
+  ];
+  document.getElementById('skillBars').innerHTML = skills.map(s =>
+    `<div class="skill-bar-row"><span class="name">${s.n}</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:${s.s}%;background:${s.c}"></div></div><span class="score">${s.s}</span></div>`
+  ).join('');
+}
+
+function buildFuturePriority() {
+  const items = [
+    {n:'LLMs & Generative AI',badge:'badge-blue',tag:'High demand'},
+    {n:'Agentic AI / RAG',badge:'badge-blue',tag:'Fastest growing'},
+    {n:'AWS / Azure',badge:'badge-green',tag:'Stable growth'},
+    {n:'Python + ML',badge:'badge-green',tag:'Core skill'},
+    {n:'Power BI / Tableau',badge:'badge-amber',tag:'Slowing growth'},
+  ];
+  document.getElementById('futurePriority').innerHTML = items.map(i =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;"><span>${i.n}</span><span class="badge ${i.badge}">${i.tag}</span></div>`
+  ).join('');
+}
+
+window.addEventListener('load', () => {
+  buildSkillBars();
+  buildSkillToggles();
+  buildFuturePriority();
+  updateGPS();
+
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: ['2022','2023','2024','2025','2026'],
+      datasets: [
+        {label:'Data Analyst',data:[100,118,130,148,162],borderColor:'#3266ad',backgroundColor:'rgba(50,102,173,0.08)',tension:0.4,pointRadius:3},
+        {label:'Data Scientist',data:[80,95,115,135,150],borderColor:'#1D9E75',backgroundColor:'transparent',tension:0.4,pointRadius:3},
+        {label:'AI Engineer',data:[30,60,110,170,240],borderColor:'#534AB7',backgroundColor:'transparent',tension:0.4,borderWidth:2.5,pointRadius:3},
+        {label:'ML Engineer',data:[60,75,95,120,140],borderColor:'#D85A30',backgroundColor:'transparent',tension:0.4,pointRadius:3,borderDash:[5,4]}
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:false,ticks:{font:{size:11}}},x:{ticks:{font:{size:11}}}} }
+  });
+
+  new Chart(document.getElementById('cityChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Bangalore','Hyderabad','Pune','Chennai','Mumbai','Delhi'],
+      datasets: [{label:'Jobs',data:[14200,9800,7100,5400,4900,3800],backgroundColor:'#3266ad',borderRadius:4}]
+    },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11}}}} }
+  });
+
+  new Chart(document.getElementById('skillCatChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['AI / ML','Cloud','Data tools','Programming','Visualization'],
+      datasets: [{data:[35,22,18,15,10],backgroundColor:['#534AB7','#3266ad','#1D9E75','#D85A30','#BA7517'],borderWidth:0}]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, cutout:'60%' }
+  });
+
+  new Chart(document.getElementById('skillMentionChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Python','SQL','ML','AWS','Power BI','Tableau','Docker'],
+      datasets: [{label:'% of jobs',data:[74,68,55,42,38,31,27],backgroundColor:'#534AB7',borderRadius:4}]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{max:100,ticks:{font:{size:11},callback:v=>v+'%'}},x:{ticks:{font:{size:11}}}} }
+  });
+
+  new Chart(document.getElementById('salaryChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Data Analyst','Data Scientist','ML Engineer','AI Engineer','BI Analyst','Data Eng.'],
+      datasets: [
+        {label:'Fresher (LPA)',data:[5,7,8,9,5,7],backgroundColor:'#3266ad',borderRadius:4},
+        {label:'Senior (LPA)',data:[18,28,32,38,20,30],backgroundColor:'rgba(83,74,183,0.7)',borderRadius:4,borderWidth:1.5,borderColor:'#534AB7'}
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{ticks:{font:{size:11},callback:v=>'₹'+v+'L'}},x:{ticks:{font:{size:9}}}} }
+  });
+
+  new Chart(document.getElementById('skillSalaryChart'), {
+    type: 'bar',
+    data: {
+      labels: ['LLMs','GenAI','AWS','Deep Learn.','PyTorch','Azure','Python','SQL'],
+      datasets: [{label:'Avg LPA',data:[32,29,26,24,23,22,18,14],backgroundColor:'#1D9E75',borderRadius:4}]
+    },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{font:{size:11},callback:v=>'₹'+v+'L'}},y:{ticks:{font:{size:11}}}} }
+  });
+
+  new Chart(document.getElementById('forecastChart'), {
+    type: 'line',
+    data: {
+      labels: ['2024','2025','2026','2027'],
+      datasets: [
+        {label:'GenAI / LLMs',data:[60,100,160,240],borderColor:'#534AB7',backgroundColor:'rgba(83,74,183,0.08)',tension:0.4,pointRadius:4,borderWidth:2.5},
+        {label:'Cloud (AWS/Azure)',data:[80,105,130,160],borderColor:'#3266ad',backgroundColor:'transparent',tension:0.4,pointRadius:4},
+        {label:'Python',data:[100,115,130,145],borderColor:'#1D9E75',backgroundColor:'transparent',tension:0.4,pointRadius:4},
+        {label:'Tableau',data:[70,72,73,72],borderColor:'#D85A30',backgroundColor:'transparent',tension:0.4,pointRadius:4,borderDash:[5,4]}
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:false,ticks:{font:{size:11}}},x:{ticks:{font:{size:11}}}} }
+  });
+
+  new Chart(document.getElementById('aiDomainChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Agentic AI','RAG','LLM Fine-tuning','GenAI','Prompt Eng.'],
+      datasets: [{label:'Growth index',data:[95,88,82,79,65],backgroundColor:'#534AB7',borderRadius:4}]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{ticks:{font:{size:10}}},x:{ticks:{font:{size:9}}}} }
+  });
+});
+</script>
